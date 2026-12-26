@@ -5,9 +5,15 @@ import 'package:ustago/orders.dart';
 
 void main() {
   testWidgets('buyurtma berish va bekor qilish', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(const UstaGoApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Elektrik'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Elektrik'));
     await tester.pumpAndSettle();
 
