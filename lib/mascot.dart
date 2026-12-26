@@ -68,3 +68,34 @@ class Appear extends StatelessWidget {
     );
   }
 }
+
+/// Barmoq bosganda karta biroz kichrayib, qaytib sakraydi.
+class Bouncy extends StatefulWidget {
+  const Bouncy({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<Bouncy> createState() => _BouncyState();
+}
+
+class _BouncyState extends State<Bouncy> {
+  bool _down = false;
+
+  void _set(bool down) => setState(() => _down = down);
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down ? 0.92 : 1,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        child: widget.child,
+      ),
+    );
+  }
+}

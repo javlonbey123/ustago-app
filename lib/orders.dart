@@ -71,6 +71,7 @@ class OrdersList extends StatelessWidget {
                       order.cancelled ? 'Bekor qilindi' : 'Yangi buyurtma',
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
+                    if (!order.cancelled) const _Steps(),
                     if (!order.cancelled)
                       TextButton(
                         onPressed: () {
@@ -86,6 +87,43 @@ class OrdersList extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Buyurtma bosqichlari. Server ulanguncha faqat birinchisi yonadi.
+class _Steps extends StatelessWidget {
+  const _Steps();
+
+  static const _labels = ['Yangi', 'Qabul qilindi', 'Jarayonda', 'Bajarildi'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: [
+          for (var i = 0; i < _labels.length; i++)
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: i == 0 ? yellow : Colors.white,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(_labels[i],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 10, color: ink)),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

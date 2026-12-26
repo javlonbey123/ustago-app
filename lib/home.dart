@@ -26,6 +26,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  String _query = '';
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 11) return 'Xayrli tong! ☀️';
+    if (hour >= 11 && hour < 18) return 'Xayrli kun! 👋';
+    return 'Xayrli kech! 🌙';
+  }
 
   Future<void> _order(String service, [String problem = '']) async {
     final sent = await Navigator.of(context).push<bool>(
@@ -82,6 +90,22 @@ class _HomeScreenState extends State<HomeScreen> {
             const Text('UstaGo',
                 style: TextStyle(
                     fontSize: 24, fontWeight: FontWeight.w800, color: ink)),
+            const SizedBox(height: 4),
+            Text(_greeting, style: const TextStyle(fontSize: 15, color: ink)),
+            const SizedBox(height: 12),
+            TextFormField(
+              initialValue: _query,
+              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+              decoration: InputDecoration(
+                hintText: 'Qanday usta kerak?',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: grey,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none),
+              ),
+            ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(18),
@@ -133,10 +157,11 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
               children: [
-                for (final (name, icon) in services)
+                for (final (name, icon) in services.where(
+                    (s) => s.$1.toLowerCase().contains(_query)))
                   Appear(
                     order: services.indexWhere((s) => s.$1 == name),
-                    child: Material(
+                    child: Bouncy(child: Material(
                     color: grey,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
@@ -161,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                   ),
               ],
             ),
