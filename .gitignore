@@ -1,7 +1,6 @@
 .dart_tool/
 build/
 android/
-test/
 .env
 *.jks
 key.properties

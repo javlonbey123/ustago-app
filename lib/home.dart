@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'main.dart';
+import 'order_form.dart';
+import 'orders.dart';
 
 const services = <(String, IconData)>[
   ('Elektrik', Icons.bolt),
@@ -14,14 +16,43 @@ const services = <(String, IconData)>[
   ('Boshqa', Icons.more_horiz),
 ];
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _tab = 0;
+
+  Future<void> _order(String service) async {
+    final sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => OrderForm(service: service)),
+    );
+    if (sent == true && mounted) setState(() => _tab = 1);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
+      body: SafeArea(child: _tab == 0 ? _services() : const OrdersList()),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        indicatorColor: yellow,
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined), label: 'Bosh sahifa'),
+          NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined), label: 'Buyurtmalarim'),
+        ],
+      ),
+    );
+  }
+
+  Widget _services() {
+    return ListView(
           padding: const EdgeInsets.all(16),
           children: [
             const Text('UstaGo',
@@ -50,9 +81,7 @@ class HomeScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
-                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$name: tez orada')),
-                      ),
+                      onTap: () => _order(name),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -69,9 +98,6 @@ class HomeScreen extends StatelessWidget {
                   ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
+          ];
   }
 }
