@@ -19,6 +19,7 @@ jobs:
           channel: stable
       - run: flutter create . --platforms=android --org uz.ustago --project-name ustago
       - run: sed -i 's/android:label="ustago"/android:label="UstaGo"/' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><application|' android/app/src/main/AndroidManifest.xml
       - run: flutter test
       - uses: actions/cache@v4
         with:

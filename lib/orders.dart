@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'main.dart';
 
 /// Sinov rejimi: buyurtmalar faqat ilova ochiq turganda saqlanadi.
 class Order {
-  Order(this.service, this.problem, this.address, this.phone);
+  Order(this.service, this.problem, this.address, this.phone,
+      {this.latitude, this.longitude});
 
   final String service;
   final String problem;
   final String address;
   final String phone;
+  final double? latitude;
+  final double? longitude;
   bool cancelled = false;
 }
 
@@ -47,8 +51,21 @@ class OrdersList extends StatelessWidget {
                             color: ink)),
                     const SizedBox(height: 4),
                     Text(order.problem),
-                    Text(order.address),
+                    if (order.address.isNotEmpty) Text(order.address),
                     Text(order.phone),
+                    if (order.latitude != null)
+                      TextButton.icon(
+                        onPressed: () => launchUrl(
+                          Uri.https('www.google.com', '/maps/search/', {
+                            'api': '1',
+                            'query': '${order.latitude},${order.longitude}',
+                          }),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        icon: const Icon(Icons.map_outlined, color: ink),
+                        label: const Text('Xaritada ko‘rish',
+                            style: TextStyle(color: ink)),
+                      ),
                     const SizedBox(height: 8),
                     Text(
                       order.cancelled ? 'Bekor qilindi' : 'Yangi buyurtma',

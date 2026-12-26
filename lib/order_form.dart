@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'main.dart';
 import 'orders.dart';
@@ -19,6 +20,44 @@ class _OrderFormState extends State<OrderForm> {
   final _address = TextEditingController();
   final _phone = TextEditingController(text: '+998');
 
+  Position? _position;
+  bool _locating = false;
+
+  void _say(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _locate() async {
+    setState(() => _locating = true);
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _say('Telefonda joylashuvni (GPS) yoqing');
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _say('Joylashuvga ruxsat berilmadi. Manzilni yozib yuboring.');
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 30),
+        ),
+      );
+      if (mounted) setState(() => _position = position);
+    } catch (_) {
+      _say('Joylashuv aniqlanmadi. Qayta urinib ko‘ring.');
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
   @override
   void dispose() {
     _problem.dispose();
@@ -31,7 +70,8 @@ class _OrderFormState extends State<OrderForm> {
     if (!_form.currentState!.validate()) return;
     orders.value = [
       Order(widget.service, _problem.text.trim(), _address.text.trim(),
-          _phone.text.replaceAll(' ', '')),
+          _phone.text.replaceAll(' ', ''),
+          latitude: _position?.latitude, longitude: _position?.longitude),
       ...orders.value,
     ];
     Navigator.of(context).pop(true);
@@ -74,8 +114,28 @@ class _OrderFormState extends State<OrderForm> {
               _field(_problem, 'Muammo',
                   (v) => v.length < 5 ? 'Muammoni yozing' : null,
                   lines: 3),
-              _field(_address, 'Manzil',
-                  (v) => v.length < 5 ? 'Manzilni yozing' : null),
+              OutlinedButton.icon(
+                onPressed: _locating ? null : _locate,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ink,
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: Icon(_position == null
+                    ? Icons.my_location
+                    : Icons.check_circle_outline),
+                label: Text(_locating
+                    ? 'Aniqlanmoqda...'
+                    : _position == null
+                        ? 'Joylashuvimni yuborish'
+                        : 'Joylashuv qo‘shildi'),
+              ),
+              const SizedBox(height: 14),
+              _field(
+                  _address,
+                  'Manzil (uy, xonadon, mo‘ljal)',
+                  (v) => _position == null && v.length < 5
+                      ? 'Manzilni yozing yoki joylashuvni yuboring'
+                      : null),
               _field(
                 _phone,
                 'Telefon raqami',

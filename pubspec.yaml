@@ -1,12 +1,14 @@
 name: ustago
 description: UstaGo - ustalar xizmati bir joyda
 publish_to: none
-version: 0.2.0+2
+version: 0.3.0+3
 environment:
   sdk: ^3.5.0
 dependencies:
   flutter:
     sdk: flutter
+  geolocator: ^14.0.0
+  url_launcher: ^6.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
