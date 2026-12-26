@@ -2,7 +2,7 @@ name: APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['server/**', '.github/workflows/server.yml']
+    paths-ignore: ['server/**', 'render.yaml', '.github/workflows/server.yml']
   workflow_dispatch:
 permissions:
   contents: write
