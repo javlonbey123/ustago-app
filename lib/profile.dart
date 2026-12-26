@@ -14,6 +14,8 @@ class Profile {
     this.service,
     this.district,
     this.experience,
+    this.priceFrom,
+    this.priceTo,
   });
 
   final bool isMaster;
@@ -23,11 +25,13 @@ class Profile {
   final String? service;
   final String? district;
   final int? experience;
+  final int? priceFrom;
+  final int? priceTo;
 
   /// Usta rejimi uchun hamma ma'lumot to'ldirilganmi.
   bool get masterReady =>
       photo != null && service != null && district != null &&
-      experience != null;
+      experience != null && priceFrom != null && priceTo != null;
 
   Profile withRole(bool master) => Profile(
       isMaster: master,
@@ -36,7 +40,9 @@ class Profile {
       photo: photo,
       service: service,
       district: district,
-      experience: experience);
+      experience: experience,
+      priceFrom: priceFrom,
+      priceTo: priceTo);
 
   Map<String, Object?> toJson() => {
         'isMaster': isMaster,
@@ -46,6 +52,8 @@ class Profile {
         'service': service,
         'district': district,
         'experience': experience,
+        'priceFrom': priceFrom,
+        'priceTo': priceTo,
       };
 
   static Profile fromJson(Map<String, dynamic> j) => Profile(
@@ -55,7 +63,9 @@ class Profile {
       photo: j['photo'] as String?,
       service: j['service'] as String?,
       district: j['district'] as String?,
-      experience: j['experience'] as int?);
+      experience: j['experience'] as int?,
+      priceFrom: j['priceFrom'] as int?,
+      priceTo: j['priceTo'] as int?);
 }
 
 final profile = ValueNotifier<Profile?>(null);

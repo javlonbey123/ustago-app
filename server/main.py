@@ -71,6 +71,14 @@ class MasterIn(BaseModel):
     service: str
     district: str = Field(min_length=3, max_length=40)
     experience: int = Field(ge=0, le=60)
+    price_from: int = Field(ge=1000, le=1_000_000_000)
+    price_to: int = Field(ge=1000, le=1_000_000_000)
+
+    @model_validator(mode="after")
+    def range_ok(self):
+        if self.price_to < self.price_from:
+            raise ValueError("Yuqori narx past narxdan kichik")
+        return self
 
     @field_validator("service")
     @classmethod
@@ -132,7 +140,8 @@ def register(data: UserIn, s=Depends(session)):
 def me(user: User = Depends(current_user)):
     return {"id": user.id, "name": user.name, "phone": user.phone,
             "service": user.service, "district": user.district,
-            "experience": user.experience, "approved": user.approved}
+            "experience": user.experience, "price_from": user.price_from,
+            "price_to": user.price_to, "approved": user.approved}
 
 
 @app.put("/me/master")
@@ -140,6 +149,8 @@ def become_master(data: MasterIn, user: User = Depends(current_user),
                   s=Depends(session)):
     row = s.get(User, user.id)
     # Ma'lumot o'zgarsa, admin qayta tekshiradi.
+    row.price_from, row.price_to = data.price_from, data.price_to
+    s.commit()
     if (row.service, row.district, row.experience) != (
             data.service, data.district, data.experience):
         row.service, row.district = data.service, data.district

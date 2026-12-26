@@ -34,7 +34,8 @@ def user(api, name="Ali Valiyev"):
 def master(api, approve=True):
     uid, auth = user(api, "Aziz Karimov")
     api.put("/me/master", headers=auth, json={
-        "service": "Elektrik", "district": "Chilonzor", "experience": 7})
+        "service": "Elektrik", "district": "Chilonzor", "experience": 7,
+        "price_from": 50000, "price_to": 150000})
     if approve:
         api.post(f"/admin/users/{uid}/approve", headers=ADMIN)
     return uid, auth

@@ -47,6 +47,8 @@ class User(Base):
     service: Mapped[str | None]
     district: Mapped[str | None]
     experience: Mapped[int | None]
+    price_from: Mapped[int | None]
+    price_to: Mapped[int | None]
     approved: Mapped[bool] = mapped_column(default=False)
 
 

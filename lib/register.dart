@@ -35,6 +35,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       TextEditingController(text: profile.value?.phone ?? '+998');
   late final _experience = TextEditingController(
       text: profile.value?.experience?.toString() ?? '');
+  late final _priceFrom =
+      TextEditingController(text: profile.value?.priceFrom?.toString() ?? '');
+  late final _priceTo =
+      TextEditingController(text: profile.value?.priceTo?.toString() ?? '');
   late String? _photo = profile.value?.photo;
   late String? _service = profile.value?.service;
   late String? _district = profile.value?.district;
@@ -44,6 +48,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _name.dispose();
     _phone.dispose();
     _experience.dispose();
+    _priceFrom.dispose();
+    _priceTo.dispose();
     super.dispose();
   }
 
@@ -102,6 +108,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       service: _service,
       district: _district,
       experience: int.tryParse(_experience.text),
+      priceFrom: int.tryParse(_priceFrom.text),
+      priceTo: int.tryParse(_priceTo.text),
     ));
     if (mounted) {
       Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
@@ -244,6 +252,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
           validator: (v) {
             final years = int.tryParse(v ?? '');
             return years == null || years > 60 ? 'Necha yil?' : null;
+          },
+        ),
+        TextFormField(
+          controller: _priceFrom,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: _decoration('Eng past narx (so‘m)'),
+          validator: (v) =>
+              (int.tryParse(v ?? '') ?? 0) < 1000 ? 'Narxni yozing' : null,
+        ),
+        TextFormField(
+          controller: _priceTo,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: _decoration('Eng yuqori narx (so‘m)'),
+          validator: (v) {
+            final to = int.tryParse(v ?? '') ?? 0;
+            final from = int.tryParse(_priceFrom.text) ?? 0;
+            return to < 1000 || to < from ? 'Past narxdan katta bo‘lsin' : null;
           },
         ),
       ],

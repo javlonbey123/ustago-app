@@ -57,6 +57,10 @@ class AccountView extends StatelessWidget {
                   : 'Mijoz',
               textAlign: TextAlign.center,
             ),
+            if (p.isMaster && p.priceFrom != null)
+              Text('Narx: ${p.priceFrom} – ${p.priceTo} so‘m',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () => _switch(context, p),
@@ -70,6 +74,15 @@ class AccountView extends StatelessWidget {
                   ? 'Mijoz rejimiga o‘tish'
                   : 'Usta rejimiga o‘tish'),
             ),
+            if (p.isMaster)
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) =>
+                            const RegisterScreen(asMaster: true))),
+                child: const Text('Narx va ma’lumotlarni o‘zgartirish',
+                    style: TextStyle(color: ink)),
+              ),
             const SizedBox(height: 10),
             TextButton(
               onPressed: () => _delete(context),
