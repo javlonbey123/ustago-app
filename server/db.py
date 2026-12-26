@@ -2,7 +2,7 @@
 import os
 from datetime import datetime, timezone
 
-from sqlalchemy import ForeignKey, create_engine
+from sqlalchemy import DateTime, ForeignKey, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -50,6 +50,9 @@ class User(Base):
     price_from: Mapped[int | None]
     price_to: Mapped[int | None]
     approved: Mapped[bool] = mapped_column(default=False)
+    # Birinchi tasdiqlangan vaqt: bepul oy shundan hisoblanadi
+    approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True))
 
 
 class Order(Base):
@@ -64,4 +67,15 @@ class Order(Base):
     latitude: Mapped[float | None]
     longitude: Mapped[float | None]
     status: Mapped[str] = mapped_column(default="yangi", index=True)
-    created_at: Mapped[datetime] = mapped_column(default=now)
+    payment: Mapped[str] = mapped_column(default="naqd")
+    amount: Mapped[int | None]
+    commission: Mapped[int | None]
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now)
+
+
+class Setting(Base):
+    __tablename__ = "settings"
+    key: Mapped[str] = mapped_column(primary_key=True)
+    value: Mapped[int]

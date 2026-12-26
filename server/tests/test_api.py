@@ -1,6 +1,7 @@
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 os.environ.setdefault("DATABASE_URL", "sqlite://")
@@ -9,7 +10,7 @@ os.environ["ADMIN_TOKEN"] = "sinov-admin-token-123456"
 import pytest
 from fastapi.testclient import TestClient
 
-from db import Base, engine
+from db import Base, Session, User, engine, now
 from main import app
 
 ADMIN = {"X-Admin-Token": os.environ["ADMIN_TOKEN"]}
@@ -49,9 +50,11 @@ def test_full_order_flow(api):
     assert seen[0]["id"] == oid and "address" not in seen[0]
     got = api.post(f"/orders/{oid}/accept", headers=usta).json()
     assert got["contact"]["phone"] and got["address"]
-    for status in ("jarayonda", "bajarildi"):
-        r = api.post(f"/orders/{oid}/advance", headers=usta)
-        assert r.json()["status"] == status
+    url = f"/orders/{oid}/advance"
+    assert api.post(url, headers=usta).json()["status"] == "jarayonda"
+    assert api.post(url, headers=usta).status_code == 422  # narx yo'q
+    done = api.post(url, headers=usta, json={"amount": 100000}).json()
+    assert done["status"] == "bajarildi"
     assert api.post(f"/orders/{oid}/cancel", headers=client).status_code == 409
 
 
@@ -92,3 +95,31 @@ def test_strangers_and_bad_input_are_rejected(api):
     assert api.get("/admin/masters").status_code == 403
     bad = {**ORDER, "address": ""}
     assert api.post("/orders", headers=client, json=bad).status_code == 422
+
+
+def finish(api, client, usta, amount):
+    oid = api.post("/orders", headers=client,
+                   json={**ORDER, "payment": "karta"}).json()["id"]
+    api.post(f"/orders/{oid}/accept", headers=usta)
+    api.post(f"/orders/{oid}/advance", headers=usta)
+    api.post(f"/orders/{oid}/advance", headers=usta, json={"amount": amount})
+
+
+def test_first_month_free_then_commission(api):
+    _, client = user(api)
+    uid, usta = master(api)
+    finish(api, client, usta, 200000)
+    assert api.get("/me/earnings", headers=usta).json()["today"] == {
+        "orders": 1, "amount": 200000, "commission": 0}
+    with Session() as s:  # bepul oy tugagan deb faraz qilamiz
+        s.get(User, uid).approved_at = now() - timedelta(days=31)
+        s.commit()
+    # qayta tasdiqlash bepul oyni yangilamaydi
+    api.post(f"/admin/users/{uid}/approve", headers=ADMIN)
+    finish(api, client, usta, 100000)
+    assert api.get("/me/earnings", headers=usta).json()["all"] == {
+        "orders": 2, "amount": 300000, "commission": 5000}
+    assert api.put("/admin/commission/10", headers=ADMIN).status_code == 200
+    finish(api, client, usta, 100000)
+    assert api.get("/me/earnings",
+                   headers=usta).json()["all"]["commission"] == 15000

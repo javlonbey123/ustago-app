@@ -24,6 +24,7 @@ class _OrderFormState extends State<OrderForm> {
       TextEditingController(text: profile.value?.phone ?? '+998');
 
   Position? _position;
+  String _payment = 'Naqd';
   bool _locating = false;
 
   void _say(String text) {
@@ -74,7 +75,8 @@ class _OrderFormState extends State<OrderForm> {
     orders.value = [
       Order(widget.service, _problem.text.trim(), _address.text.trim(),
           _phone.text.replaceAll(' ', ''),
-          latitude: _position?.latitude, longitude: _position?.longitude),
+          latitude: _position?.latitude, longitude: _position?.longitude,
+          payment: _payment),
       ...orders.value,
     ];
     Navigator.of(context).pop(true);
@@ -150,6 +152,26 @@ class _OrderFormState extends State<OrderForm> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))
                 ],
               ),
+              const Text('To‘lov turi',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
+              const SizedBox(height: 8),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(
+                      value: 'Naqd',
+                      icon: Icon(Icons.payments_outlined),
+                      label: Text('Naqd')),
+                  ButtonSegment(
+                      value: 'Karta',
+                      icon: Icon(Icons.credit_card),
+                      label: Text('Karta')),
+                ],
+                selected: {_payment},
+                onSelectionChanged: (v) => setState(() => _payment = v.first),
+              ),
+              const SizedBox(height: 6),
+              const Text('Pul ish tugagach ustaning o‘ziga to‘lanadi.'),
+              const SizedBox(height: 14),
               FilledButton(
                 onPressed: _submit,
                 style: FilledButton.styleFrom(

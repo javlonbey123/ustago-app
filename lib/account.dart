@@ -120,6 +120,16 @@ class MasterHome extends StatelessWidget {
               'server ulangach ishlaydi.',
               style: TextStyle(fontWeight: FontWeight.w700, color: ink)),
         ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+              color: grey, borderRadius: BorderRadius.circular(20)),
+          child: const Text(
+              '🎁 Birinchi 1 oy bepul!\nKeyin har bir bajarilgan buyurtma '
+              'summasidan kichik komissiya olinadi.',
+              style: TextStyle(fontWeight: FontWeight.w700, color: ink)),
+        ),
         const SizedBox(height: 40),
         const Icon(Icons.inbox_outlined, size: 72, color: Colors.grey),
         const Center(child: Text('Hozircha yangi buyurtma yo‘q')),

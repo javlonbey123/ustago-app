@@ -6,7 +6,7 @@ import 'main.dart';
 /// Sinov rejimi: buyurtmalar faqat ilova ochiq turganda saqlanadi.
 class Order {
   Order(this.service, this.problem, this.address, this.phone,
-      {this.latitude, this.longitude});
+      {this.latitude, this.longitude, this.payment = 'Naqd'});
 
   final String service;
   final String problem;
@@ -14,6 +14,7 @@ class Order {
   final String phone;
   final double? latitude;
   final double? longitude;
+  final String payment;
   bool cancelled = false;
 }
 
@@ -53,6 +54,7 @@ class OrdersList extends StatelessWidget {
                     Text(order.problem),
                     if (order.address.isNotEmpty) Text(order.address),
                     Text(order.phone),
+                    Text('To‘lov: ${order.payment}'),
                     if (order.latitude != null)
                       TextButton.icon(
                         onPressed: () => launchUrl(
