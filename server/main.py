@@ -186,6 +186,47 @@ def become_master(data: MasterIn, user: User = Depends(current_user),
     return {"approved": row.approved}
 
 
+@app.post("/orders/{order_id}/confirm")
+def confirm(order_id: int, data: Done, user: User = Depends(current_user),
+            s=Depends(session)):
+    """Mijoz ustaga qancha to'laganini bir marta tasdiqlaydi."""
+    order = s.get(Order, order_id)
+    if order is None or order.client_id != user.id:
+        raise HTTPException(404, "Buyurtma topilmadi")
+    changed = s.execute(update(Order).where(
+        Order.id == order_id, Order.status == "bajarildi",
+        Order.client_amount.is_(None)).values(client_amount=data.amount))
+    s.commit()
+    if changed.rowcount != 1:
+        raise HTTPException(409, "Tasdiqlab bo'lmaydi")
+    s.refresh(order)
+    return {"match": order.client_amount == order.amount}
+
+
+@app.get("/admin/disputes", dependencies=[Depends(admin)])
+def disputes(s=Depends(session)):
+    """Usta va mijoz aytgan summa farq qiladigan buyurtmalar."""
+    rows = s.scalars(select(Order).where(
+        Order.client_amount.is_not(None),
+        Order.client_amount != Order.amount))
+    return [{"order_id": o.id, "master_id": o.master_id,
+             "master_amount": o.amount, "client_amount": o.client_amount}
+            for o in rows]
+
+
+@app.post("/admin/users/{user_id}/topup/{value}",
+          dependencies=[Depends(admin)])
+def topup(user_id: int, value: int, s=Depends(session)):
+    if not 1000 <= value <= 100_000_000:
+        raise HTTPException(422, "Summa noto'g'ri")
+    changed = s.execute(update(User).where(User.id == user_id)
+                        .values(balance=User.balance + value))
+    s.commit()
+    if changed.rowcount != 1:
+        raise HTTPException(404, "Topilmadi")
+    return {"balance": s.get(User, user_id).balance}
+
+
 @app.get("/me/earnings")
 def earnings(user: User = Depends(approved_master), s=Depends(session)):
     """Bugungi (Toshkent vaqti) va umumiy hisob."""
@@ -203,6 +244,7 @@ def earnings(user: User = Depends(approved_master), s=Depends(session)):
         o for o in rows
         if aware(o.done_at).astimezone(TASHKENT).date() == today]),
         "all": total(rows), "percent": percent(s),
+        "balance": user.balance,
         "free_until": until and until.isoformat()}
 
 
@@ -243,6 +285,10 @@ def new_orders(user: User = Depends(approved_master), s=Depends(session)):
 @app.post("/orders/{order_id}/accept")
 def accept(order_id: int, user: User = Depends(approved_master),
            s=Depends(session)):
+    until = free_until(user)
+    free = until is not None and now() < until
+    if not free and user.balance <= 0:
+        raise HTTPException(402, "Balansni to'ldiring")
     # Bitta UPDATE: ikki usta bir vaqtda bossa, faqat bittasi oladi.
     taken = s.execute(update(Order).where(
         Order.id == order_id, Order.status == "yangi",
@@ -275,6 +321,9 @@ def advance(order_id: int, data: Done | None = None,
             commission=0 if free else data.amount * percent(s) // 100)
     changed = s.execute(update(Order).where(
         Order.id == order_id, Order.status == old).values(**values))
+    if changed.rowcount == 1 and values.get("commission"):
+        s.execute(update(User).where(User.id == user.id)
+                  .values(balance=User.balance - values["commission"]))
     s.commit()
     if changed.rowcount != 1:
         raise HTTPException(409, "Holat allaqachon o'zgargan")

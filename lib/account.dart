@@ -4,6 +4,7 @@ import 'main.dart';
 import 'orders.dart';
 import 'profile.dart';
 import 'register.dart';
+import 'selfie.dart';
 
 /// "Profil" bo'limi: rejim almashtirish va ma'lumotni o'chirish.
 class AccountView extends StatelessWidget {
@@ -111,6 +112,8 @@ class MasterHome extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
         const SizedBox(height: 16),
+        const DailySelfie(),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(

@@ -116,6 +116,9 @@ def test_first_month_free_then_commission(api):
         s.commit()
     # qayta tasdiqlash bepul oyni yangilamaydi
     api.post(f"/admin/users/{uid}/approve", headers=ADMIN)
+    oid = api.post("/orders", headers=client, json=ORDER).json()["id"]
+    assert api.post(f"/orders/{oid}/accept", headers=usta).status_code == 402
+    api.post(f"/admin/users/{uid}/topup/20000", headers=ADMIN)
     finish(api, client, usta, 100000)
     assert api.get("/me/earnings", headers=usta).json()["all"] == {
         "orders": 2, "amount": 300000, "commission": 5000}
@@ -123,3 +126,20 @@ def test_first_month_free_then_commission(api):
     finish(api, client, usta, 100000)
     assert api.get("/me/earnings",
                    headers=usta).json()["all"]["commission"] == 15000
+    assert api.get("/me/earnings", headers=usta).json()["balance"] == 5000
+
+
+def test_client_confirms_amount(api):
+    _, client = user(api)
+    _, usta = master(api)
+    finish(api, client, usta, 100000)
+    oid = api.get("/orders", headers=client).json()[0]["id"]
+    url = f"/orders/{oid}/confirm"
+    assert api.post(url, headers=usta,
+                    json={"amount": 100000}).status_code == 404
+    r = api.post(url, headers=client, json={"amount": 150000})
+    assert r.json() == {"match": False}
+    assert api.post(url, headers=client,
+                    json={"amount": 100000}).status_code == 409
+    rows = api.get("/admin/disputes", headers=ADMIN).json()
+    assert rows[0]["client_amount"] == 150000

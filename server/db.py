@@ -50,6 +50,8 @@ class User(Base):
     price_from: Mapped[int | None]
     price_to: Mapped[int | None]
     approved: Mapped[bool] = mapped_column(default=False)
+    # Komissiya shu balansdan yechiladi (so'm)
+    balance: Mapped[int] = mapped_column(default=0)
     # Birinchi tasdiqlangan vaqt: bepul oy shundan hisoblanadi
     approved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
@@ -70,6 +72,7 @@ class Order(Base):
     payment: Mapped[str] = mapped_column(default="naqd")
     amount: Mapped[int | None]
     commission: Mapped[int | None]
+    client_amount: Mapped[int | None]  # mijoz aytgan summa
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now)
