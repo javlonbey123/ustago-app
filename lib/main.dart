@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'home.dart';
+import 'profile.dart';
+import 'register.dart';
 import 'splash.dart';
 
 const yellow = Color(0xFFFFCC00);
 const ink = Color(0xFF17181C);
 const grey = Color(0xFFF3F4F6);
 
-void main() => runApp(const UstaGoApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadProfile();
+  runApp(const UstaGoApp());
+}
 
 class UstaGoApp extends StatelessWidget {
   const UstaGoApp({super.key});
@@ -24,6 +30,7 @@ class UstaGoApp extends StatelessWidget {
       routes: {
         '/': (_) => const SplashScreen(),
         '/home': (_) => const HomeScreen(),
+        '/register': (_) => const RegisterScreen(),
       },
     );
   }

@@ -1,10 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ustago/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ustago/orders.dart';
+import 'package:ustago/profile.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('mijoz ro‘yxatdan o‘tadi, usta uchun rasm shart',
+      (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    profile.value = null;
+
+    await tester.pumpWidget(const UstaGoApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Men mijozman'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Ali Valiyev');
+    await tester.enterText(fields.at(1), '+998901234567');
+    await tester.ensureVisible(find.text('Davom etish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Davom etish'));
+    await tester.pumpAndSettle();
+    expect(profile.value?.isMaster, isFalse);
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Usta rejimiga o‘tish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rasmingiz (shart)'), findsOneWidget);
+  });
+
   testWidgets('buyurtma berish va bekor qilish', (tester) async {
+    profile.value = const Profile(
+        isMaster: false, name: 'Ali', phone: '+998901234567');
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

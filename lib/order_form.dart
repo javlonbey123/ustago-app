@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 
 import 'main.dart';
 import 'orders.dart';
+import 'profile.dart';
 
 class OrderForm extends StatefulWidget {
   const OrderForm({super.key, required this.service, this.problem = ''});
@@ -19,7 +20,8 @@ class _OrderFormState extends State<OrderForm> {
   final _form = GlobalKey<FormState>();
   late final _problem = TextEditingController(text: widget.problem);
   final _address = TextEditingController();
-  final _phone = TextEditingController(text: '+998');
+  late final _phone =
+      TextEditingController(text: profile.value?.phone ?? '+998');
 
   Position? _position;
   bool _locating = false;

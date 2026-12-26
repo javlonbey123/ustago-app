@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'account.dart';
 import 'main.dart';
 import 'mascot.dart';
 import 'order_form.dart';
 import 'orders.dart';
+import 'profile.dart';
 
 const services = <(String, IconData)>[
   ('Elektrik', Icons.bolt),
@@ -68,7 +70,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: _tab == 0 ? _services() : const OrdersList()),
+      body: SafeArea(
+        child: ValueListenableBuilder<Profile?>(
+          valueListenable: profile,
+          builder: (context, p, _) => switch (_tab) {
+            0 => p?.isMaster == true ? MasterHome(name: p!.name) : _services(),
+            1 => const OrdersList(),
+            _ => const AccountView(),
+          },
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
@@ -78,6 +89,8 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.home_outlined), label: 'Bosh sahifa'),
           NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined), label: 'Buyurtmalarim'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline), label: 'Profil'),
         ],
       ),
     );
