@@ -4,3 +4,6 @@ android/
 .env
 *.jks
 key.properties
+__pycache__/
+*.db
+.venv/
