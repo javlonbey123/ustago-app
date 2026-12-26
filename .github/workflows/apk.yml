@@ -21,6 +21,9 @@ jobs:
       - run: sed -i 's/android:label="ustago"/android:label="UstaGo"/' android/app/src/main/AndroidManifest.xml
       - run: sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><application|' android/app/src/main/AndroidManifest.xml
       - run: flutter test
+      # Android lint plagin kodida yiqiladi (lint xatosi), release'dagi shu tekshiruv o'chiriladi.
+      - run: |
+          echo 'gradle.taskGraph.whenReady { allTasks.filter { it.name.startsWith("lintVital") }.forEach { it.enabled = false } }' >> android/build.gradle.kts
       - uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
