@@ -51,9 +51,10 @@ class _SplashScreenState extends State<SplashScreen>
 
 /// "U" ustiga kaska tushadi, keyin "U" ko'zini qisadi.
 class LogoPainter extends CustomPainter {
-  LogoPainter(this.t);
+  LogoPainter(this.t, {this.word = true});
 
   final double t;
+  final bool word;
 
   double _part(double from, double to) =>
       ((t - from) / (to - from)).clamp(0.0, 1.0);
@@ -74,7 +75,7 @@ class LogoPainter extends CustomPainter {
       ..lineTo(114, 112);
     canvas.drawPath(u, black);
 
-    final word = TextPainter(
+    final label = TextPainter(
       text: const TextSpan(
         text: 'staGo',
         style: TextStyle(
@@ -82,7 +83,7 @@ class LogoPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    word.paint(canvas, Offset(136, 225 - word.height));
+    if (word) label.paint(canvas, Offset(136, 225 - label.height));
 
     if (t > 0.5) {
       final winking = t > 0.7 && t < 0.85;

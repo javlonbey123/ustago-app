@@ -6,9 +6,10 @@ import 'main.dart';
 import 'orders.dart';
 
 class OrderForm extends StatefulWidget {
-  const OrderForm({super.key, required this.service});
+  const OrderForm({super.key, required this.service, this.problem = ''});
 
   final String service;
+  final String problem;
 
   @override
   State<OrderForm> createState() => _OrderFormState();
@@ -16,7 +17,7 @@ class OrderForm extends StatefulWidget {
 
 class _OrderFormState extends State<OrderForm> {
   final _form = GlobalKey<FormState>();
-  final _problem = TextEditingController();
+  late final _problem = TextEditingController(text: widget.problem);
   final _address = TextEditingController();
   final _phone = TextEditingController(text: '+998');
 

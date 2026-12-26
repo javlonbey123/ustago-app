@@ -24,6 +24,8 @@ void main() {
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Yaxshi'));
+    await tester.pumpAndSettle();
     expect(find.text('Yangi buyurtma'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Bekor qilish'));

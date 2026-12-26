@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'main.dart';
+import 'mascot.dart';
 import 'order_form.dart';
 import 'orders.dart';
 
@@ -26,11 +27,34 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
-  Future<void> _order(String service) async {
+  Future<void> _order(String service, [String problem = '']) async {
     final sent = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => OrderForm(service: service)),
+      MaterialPageRoute(
+          builder: (_) => OrderForm(service: service, problem: problem)),
     );
-    if (sent == true && mounted) setState(() => _tab = 1);
+    if (sent != true || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Mascot(width: 120),
+            Text('Buyurtma qabul qilindi!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Yaxshi', style: TextStyle(color: ink)),
+          ),
+        ],
+      ),
+    );
+    if (mounted) setState(() => _tab = 1);
   }
 
   @override
@@ -63,9 +87,43 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                   color: yellow, borderRadius: BorderRadius.circular(20)),
-              child: const Text('Ustani tez chaqiring',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
+              child: const Row(
+                children: [
+                  Expanded(
+                    child: Text('Uyda nimadir buzildimi?\nUstani tez chaqiring!',
+                        style: TextStyle(
+                            fontSize: 18,
+                            height: 1.4,
+                            fontWeight: FontWeight.w800,
+                            color: ink)),
+                  ),
+                  SizedBox(width: 8),
+                  Mascot(),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (service, problem) in const [
+                    ('Santexnik', 'Kran oqyapti'),
+                    ('Elektrik', 'Rozetka ishlamayapti'),
+                    ('Konditsioner', 'Konditsioner sovutmayapti'),
+                    ('Qulf ustasi', 'Eshik ochilmayapti'),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        label: Text(problem),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: yellow, width: 2),
+                        onPressed: () => _order(service, problem),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             GridView.count(
@@ -76,7 +134,9 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisSpacing: 8,
               children: [
                 for (final (name, icon) in services)
-                  Material(
+                  Appear(
+                    order: services.indexWhere((s) => s.$1 == name),
+                    child: Material(
                     color: grey,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
@@ -85,7 +145,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icon, size: 32, color: ink),
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: const BoxDecoration(
+                                color: yellow, shape: BoxShape.circle),
+                            child: Icon(icon, size: 28, color: ink),
+                          ),
                           const SizedBox(height: 8),
                           Text(name,
                               style: const TextStyle(
@@ -95,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
+                  ),
                   ),
               ],
             ),
