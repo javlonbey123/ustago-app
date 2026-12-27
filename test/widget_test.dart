@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ustago/map_screen.dart';
 import 'package:ustago/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ustago/orders.dart';
 import 'package:ustago/profile.dart';
 
 void main() {
+  testWidgets('xarita mijoz joyi va navigator tugmasini ko‘rsatadi',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: MapScreen(latitude: 41.31, longitude: 69.28, tiles: false)));
+    await tester.pump();
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.text('Yandexda yo‘l ko‘rsatish'), findsOneWidget);
+  });
+
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('mijoz ro‘yxatdan o‘tadi, usta uchun rasm shart',

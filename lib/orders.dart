@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'main.dart';
+import 'map_screen.dart';
 
 /// Sinov rejimi: buyurtmalar faqat ilova ochiq turganda saqlanadi.
 class Order {
@@ -57,12 +57,13 @@ class OrdersList extends StatelessWidget {
                     Text('To‘lov: ${order.payment}'),
                     if (order.latitude != null)
                       TextButton.icon(
-                        onPressed: () => launchUrl(
-                          Uri.https('www.google.com', '/maps/search/', {
-                            'api': '1',
-                            'query': '${order.latitude},${order.longitude}',
-                          }),
-                          mode: LaunchMode.externalApplication,
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MapScreen(
+                                latitude: order.latitude!,
+                                longitude: order.longitude!),
+                          ),
                         ),
                         icon: const Icon(Icons.map_outlined, color: ink),
                         label: const Text('Xaritada ko‘rish',
