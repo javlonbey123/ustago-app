@@ -7,6 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'main.dart';
 
+/// Bugungi selfi olinganmi.
+final selfieDone = ValueNotifier<bool>(false);
+
 /// Kunlik selfi. Rasm faqat shu telefonda qoladi; yuz avtomatik
 /// solishtirilmaydi.
 class DailySelfie extends StatefulWidget {
@@ -29,9 +32,9 @@ class _DailySelfieState extends State<DailySelfie> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) {
-      setState(() => _done = prefs.getString('selfie_day') == _today);
-    }
+    final done = prefs.getString('selfie_day') == _today;
+    selfieDone.value = done;
+    if (mounted) setState(() => _done = done);
   }
 
   Future<void> _take() async {
@@ -48,6 +51,7 @@ class _DailySelfieState extends State<DailySelfie> {
       await File(picked.path).copy('${dir.path}/selfi.jpg');
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('selfie_day', _today);
+      selfieDone.value = true;
       if (mounted) setState(() => _done = true);
     } catch (_) {
       if (mounted) {

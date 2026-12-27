@@ -95,4 +95,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bekor qilindi'), findsOneWidget);
   });
+
+  testWidgets('usta sahifasi: selfisiz ishga chiqib bo‘lmaydi', (tester) async {
+    profile.value = const Profile(
+        isMaster: true,
+        name: 'Vali',
+        phone: '+998901234567',
+        service: 'Elektrik',
+        district: 'Chilonzor',
+        experience: 5);
+    tester.view.physicalSize = const Size(1170, 4500);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const UstaGoApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Bugungi daromad'), findsOneWidget);
+    expect(find.text('Ishlarim'), findsOneWidget);
+    expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+        isNull);
+  });
 }

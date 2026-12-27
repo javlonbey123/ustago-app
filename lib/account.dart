@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'main.dart';
 import 'orders.dart';
 import 'profile.dart';
 import 'register.dart';
-import 'selfie.dart';
 
 /// "Profil" bo'limi: rejim almashtirish va ma'lumotni o'chirish.
 class AccountView extends StatelessWidget {
@@ -22,6 +23,10 @@ class AccountView extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final navigator = Navigator.of(context);
     await saveProfile(null);
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in ['work_photos', 'duty_day', 'selfie_day']) {
+      await prefs.remove(key);
+    }
     orders.value = [];
     navigator.pushNamedAndRemoveUntil('/register', (_) => false);
   }
@@ -93,50 +98,6 @@ class AccountView extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// Usta rejimining bosh sahifasi.
-class MasterHome extends StatelessWidget {
-  const MasterHome({super.key, required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text('Salom, usta $name!',
-            style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
-        const SizedBox(height: 16),
-        const DailySelfie(),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-              color: yellow, borderRadius: BorderRadius.circular(20)),
-          child: const Text(
-              'Hisobingiz hali tasdiqlanmagan. Tasdiqlash va buyurtmalar '
-              'server ulangach ishlaydi.',
-              style: TextStyle(fontWeight: FontWeight.w700, color: ink)),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-              color: grey, borderRadius: BorderRadius.circular(20)),
-          child: const Text(
-              '🎁 Birinchi 1 oy bepul!\nKeyin har bir bajarilgan buyurtma '
-              'summasidan kichik komissiya olinadi.',
-              style: TextStyle(fontWeight: FontWeight.w700, color: ink)),
-        ),
-        const SizedBox(height: 40),
-        const Icon(Icons.inbox_outlined, size: 72, color: Colors.grey),
-        const Center(child: Text('Hozircha yangi buyurtma yo‘q')),
-      ],
     );
   }
 }
