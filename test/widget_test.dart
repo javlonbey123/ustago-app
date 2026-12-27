@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ustago/home_map.dart';
 import 'package:ustago/map_screen.dart';
 import 'package:ustago/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +8,8 @@ import 'package:ustago/orders.dart';
 import 'package:ustago/profile.dart';
 
 void main() {
+  setUp(() => mapTiles = false);
+
   testWidgets('xarita mijoz joyi va navigator tugmasini ko‘rsatadi',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
