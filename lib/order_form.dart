@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 
 import 'main.dart';
 import 'orders.dart';
+import 'payment.dart';
 import 'profile.dart';
 
 class OrderForm extends StatefulWidget {
@@ -152,25 +153,10 @@ class _OrderFormState extends State<OrderForm> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))
                 ],
               ),
-              const Text('To‘lov turi',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                      value: 'Naqd',
-                      icon: Icon(Icons.payments_outlined),
-                      label: Text('Naqd')),
-                  ButtonSegment(
-                      value: 'Karta',
-                      icon: Icon(Icons.credit_card),
-                      label: Text('Karta')),
-                ],
-                selected: {_payment},
-                onSelectionChanged: (v) => setState(() => _payment = v.first),
+              PaymentPicker(
+                value: _payment,
+                onChanged: (v) => setState(() => _payment = v),
               ),
-              const SizedBox(height: 6),
-              const Text('Pul ish tugagach ustaning o‘ziga to‘lanadi.'),
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: _submit,

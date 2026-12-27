@@ -63,12 +63,19 @@ void main() {
     await tester.enterText(fields.at(0), 'Rozetka ishlamayapti');
     await tester.enterText(fields.at(1), 'Chilonzor 9, 12-uy');
     await tester.enterText(fields.at(2), '+998901234567');
+    await tester.ensureVisible(find.text('To‘lov usuli'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('To‘lov usuli'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Karta'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yaxshi'));
     await tester.pumpAndSettle();
     expect(find.text('Yangi buyurtma'), findsOneWidget);
+    expect(find.text('To‘lov: Karta'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Bekor qilish'));
     await tester.tap(find.text('Bekor qilish'));
